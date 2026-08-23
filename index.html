@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Just for you 🤍</title>
+<meta property="og:title" content="Just for you 🤍">
+<meta property="og:description" content="I made something for you.">
+<meta name="theme-color" content="#1B1330">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='68' font-size='64' text-anchor='middle'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&family=Noto+Naskh+Arabic:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B1330;
+    --velvet:#241A3D;
+    --velvet-light:#33244f;
+    --gold:#E8B978;
+    --gold-soft:#F4D9A8;
+    --blush:#F0A8A8;
+    --ivory:#FBF6EE;
+    --lavender:#A99BC9;
+    --display:'Fraunces', serif;
+    --body:'Manrope', sans-serif;
+    --script:'Caveat', cursive;
+    --arabic:'Noto Naskh Arabic', serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow-x:hidden;
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:var(--body);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button, input{font-family:inherit;}
+
+  #app{
+    position:relative;
+    width:100%;
+    min-height:100dvh;
+    min-height:100vh;
+  }
+
+  /* ambient starfield */
+  #stars{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:0;
+  }
+  .star{
+    position:absolute;
+    background:var(--ivory);
+    border-radius:50%;
+    opacity:.25;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15;}
+    50%{opacity:.65;}
+  }
+
+  .scene{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 28px);
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(12px);
+    transition:opacity .55s ease, transform .55s ease;
+    z-index:1;
+  }
+  .scene.active{
+    opacity:1;
+    pointer-events:auto;
+    transform:translateY(0);
+  }
+
+  /* ---------- TEASER ---------- */
+  #scene-teaser .teaser-line{
+    font-family:var(--script);
+    font-size:clamp(22px,7vw,30px);
+    color:var(--lavender);
+    opacity:0;
+    margin:0 0 6px;
+  }
+  #scene-teaser .teaser-line.l1{animation:fadeUp .8s ease .2s forwards;}
+  #scene-teaser .teaser-line.l2{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:400;
+    color:var(--ivory);
+    font-size:clamp(20px,6vw,26px);
+    animation:fadeUp .8s ease 1.5s forwards;
+  }
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .envelope-wrap{
+    margin-top:34px;
+    opacity:0;
+    animation:fadeUp .9s ease 2.6s forwards;
+  }
+  .envelope{
+    width:120px;
+    height:88px;
+    margin:0 auto 22px;
+    position:relative;
+    filter:drop-shadow(0 0 18px rgba(232,185,120,.45));
+    animation:floatY 3.2s ease-in-out infinite;
+  }
+  @keyframes floatY{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-8px);}
+  }
+  .envelope svg{width:100%;height:100%;display:block;}
+  .envelope .flap{transform-origin:50% 0%; transition:transform .5s ease, opacity .5s ease;}
+  .envelope .seal{transition:transform .4s ease, opacity .4s ease;}
+  .envelope.opening{animation:none;}
+  .envelope.opening .flap{transform:translateY(-14px) scaleY(.4); opacity:0;}
+  .envelope.opening .seal{transform:scale(1.6); opacity:0;}
+  .envelope.opening .burst{opacity:1; transform:scale(2.4);}
+  .envelope .burst{
+    position:absolute; inset:0; margin:auto;
+    width:40px;height:40px;border-radius:50%;
+    background:radial-gradient(circle, rgba(244,217,168,.9), rgba(244,217,168,0) 70%);
+    opacity:0; transform:scale(.4);
+    transition:transform .7s ease, opacity .7s ease;
+    pointer-events:none;
+  }
+
+  .btn{
+    font-family:var(--body);
+    font-weight:600;
+    font-size:16px;
+    color:var(--ink);
+    background:linear-gradient(135deg,var(--gold-soft),var(--gold));
+    border:none;
+    padding:14px 30px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 8px 24px rgba(232,185,120,.28);
+    transition:transform .18s ease, box-shadow .18s ease;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn.ghost{
+    background:transparent;
+    color:var(--ivory);
+    border:1.5px solid rgba(251,246,238,.35);
+    box-shadow:none;
+  }
+
+  /* ---------- LOGIN ---------- */
+  .login-card{
+    width:100%;
+    max-width:340px;
+    background:var(--velvet);
+    border:1px solid rgba(251,246,238,.08);
+    border-radius:22px;
+    padding:32px 26px;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);
+  }
+  .login-eyebrow{
+    font-family:var(--script);
+    color:var(--lavender);
+    font-size:20px;
+    margin:0 0 4px;
+  }
+  .login-title{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:400;
+    font-size:22px;
+    margin:0 0 22px;
+    color:var(--ivory);
+  }
+  .field{
+    text-align:left;
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--lavender);
+    margin-bottom:6px;
+  }
+  .field input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px solid rgba(251,246,238,.15);
+    background:rgba(251,246,238,.05);
+    color:var(--ivory);
+    font-size:16px;
+    outline:none;
+  }
+  .field input:focus{border-color:var(--gold);}
+  .field input::placeholder{color:rgba(251,246,238,.32);}
+
+  .login-card.shake{animation:shake .45s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-8px);}
+    40%{transform:translateX(7px);}
+    60%{transform:translateX(-5px);}
+    80%{transform:translateX(4px);}
+  }
+  .login-msg{
+    min-height:18px;
+    font-size:13.5px;
+    color:var(--blush);
+    margin:2px 0 14px;
+  }
+  .login-hint{
+    font-size:12.5px;
+    color:var(--lavender);
+    opacity:.85;
+    margin-top:2px;
+  }
+  .lock-scene{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    padding:16px 0 4px;
+  }
+  .login-card.success .login-fields,
+  .login-card.success .login-submit{
+    display:none;
+  }
+  .login-card.success .lock-scene{display:flex;}
+  .lock-emoji{
+    font-size:44px;
+    animation:glowPop .9s ease;
+  }
+  @keyframes glowPop{
+    0%{transform:scale(.5); opacity:0; filter:drop-shadow(0 0 0 rgba(232,185,120,0));}
+    55%{transform:scale(1.15); opacity:1; filter:drop-shadow(0 0 22px rgba(232,185,120,.8));}
+    100%{transform:scale(1); opacity:1; filter:drop-shadow(0 0 10px rgba(232,185,120,.5));}
+  }
+  .lock-caption{
+    font-family:var(--display);
+    font-style:italic;
+    color:var(--gold-soft);
+    font-size:17px;
+  }
+
+  /* ---------- ADMIT ---------- */
+  .admit-inner{
+    width:100%;
+    max-width:420px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    cursor:pointer;
+  }
+  .beat-text{
+    font-family:var(--display);
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(24px,7.5vw,34px);
+    line-height:1.4;
+    margin:0;
+    opacity:0;
+    transform:translateY(10px);
+  }
+  .beat-text.show{animation:fadeUp .6s ease forwards;}
+  .tap-hint{
+    font-size:12.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--lavender);
+    opacity:.7;
+  }
+
+  /* ---------- GAME ---------- */
+  .game-inner{width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center;}
+  .game-question{
+    font-family:var(--display);
+    font-style:italic;
+    font-size:clamp(24px,7vw,30px);
+    margin:0 0 30px;
+  }
+  .btn-yes{position:relative; z-index:2; transition:transform .28s ease, box-shadow .18s ease;}
+  .game-stage{
+    position:relative;
+    width:100%;
+    height:180px;
+    margin-top:26px;
+  }
+  .btn-no{
+    position:absolute;
+    left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    background:transparent;
+    color:var(--ivory);
+    border:1.5px solid rgba(251,246,238,.3);
+    padding:13px 26px;
+    border-radius:999px;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    user-select:none;
+    transition:left .32s cubic-bezier(.34,1.4,.64,1), top .32s cubic-bezier(.34,1.4,.64,1);
+    touch-action:manipulation;
+  }
+  .game-caption{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--lavender);
+    min-height:16px;
+  }
+
+  /* ---------- MESSAGES ---------- */
+  .msg-inner{width:100%; max-width:440px;}
+  .msg-eyebrow{
+    font-family:var(--script);
+    color:var(--lavender);
+    font-size:19px;
+    margin:0 0 14px;
+  }
+  .msg-text{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(19px,5.6vw,24px);
+    line-height:1.5;
+    min-height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transform:translateY(8px);
+  }
+  .msg-text.show{animation:fadeUp .55s ease forwards;}
+  .msg-count{font-size:12.5px; color:var(--lavender); margin-bottom:18px;}
+
+  /* ---------- LETTER ---------- */
+  .letter-inner{
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    max-height:100%;
+  }
+  .letter-eyebrow{
+    font-family:var(--script);
+    color:var(--lavender);
+    font-size:19px;
+    margin:2px 0 10px;
+    flex:0 0 auto;
+  }
+  .letter-scroll{
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    text-align:left;
+    padding:22px 22px 26px;
+    background:var(--velvet);
+    border-radius:20px;
+    border:1px solid rgba(251,246,238,.08);
+    flex:1 1 auto;
+    min-height:0;
+  }
+  .letter-scroll p{
+    font-family:var(--display);
+    font-size:16px;
+    line-height:1.75;
+    color:var(--ivory);
+    margin:0 0 16px;
+  }
+  .letter-sign{
+    font-family:var(--script);
+    font-size:24px;
+    color:var(--gold-soft);
+  }
+  .dua-block{
+    margin:22px 0;
+    padding:18px 16px;
+    border-radius:14px;
+    background:rgba(232,185,120,.08);
+    border:1px solid rgba(232,185,120,.22);
+  }
+  .dua-arabic{
+    direction:rtl;
+    font-family:var(--arabic);
+    font-size:22px;
+    line-height:2;
+    color:var(--gold-soft);
+    margin:0 0 10px;
+  }
+  .dua-translit{
+    font-size:13.5px;
+    font-style:italic;
+    color:var(--lavender);
+    margin:0 0 6px;
+    font-family:var(--body);
+  }
+  .dua-translation{
+    font-size:13.5px;
+    color:rgba(251,246,238,.75);
+    margin:0;
+    font-family:var(--body);
+  }
+  .letter-cta{margin-top:18px; flex:0 0 auto;}
+
+  /* ---------- ENDING ---------- */
+  .ending-glow{
+    width:70px;height:70px;border-radius:50%;
+    background:radial-gradient(circle, rgba(244,217,168,.9), rgba(244,217,168,0) 72%);
+    margin-bottom:22px;
+    animation:glowBreathe 3.4s ease-in-out infinite;
+  }
+  @keyframes glowBreathe{
+    0%,100%{opacity:.55; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.15);}
+  }
+  .ending-line{
+    font-family:var(--display);
+    font-style:italic;
+    font-size:clamp(20px,6vw,26px);
+    margin:0 0 10px;
+    opacity:0;
+  }
+  .ending-line.e1{animation:fadeUp .8s ease .2s forwards;}
+  .ending-line.e2{animation:fadeUp .8s ease 1.3s forwards;}
+  .ending-sign{
+    font-family:var(--script);
+    font-size:24px;
+    color:var(--gold-soft);
+    opacity:0;
+    animation:fadeUp .8s ease 2.4s forwards;
+    margin-top:6px;
+  }
+  .replay{
+    position:absolute;
+    bottom:calc(env(safe-area-inset-bottom) + 18px);
+    font-size:12px;
+    color:var(--lavender);
+    opacity:.4;
+    background:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  /* confetti */
+  #confetti-layer{
+    position:fixed; inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:5;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:-20px;
+    border-radius:2px;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    to{transform:translateY(115vh) rotate(360deg); opacity:.2;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
+
+<style id="music-replay-style">
+#musicReplay{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);font-size:12px;color:#A99BC9;background:none;border:none;z-index:20;opacity:.7;padding:8px 12px;}
+</style>
+
+
+<style id="final-music-polish">
+  #bgSong { display:none; }
+</style>
+
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="confetti-layer"></div>
+
+<div id="app">
+
+  <!-- TEASER -->
+  <section id="scene-teaser" class="scene active">
+    <p class="teaser-line l1">psst&hellip; 🤫</p>
+    <p class="teaser-line l2">I made something for you.</p>
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope">
+        <svg viewBox="0 0 120 88">
+          <rect x="2" y="14" width="116" height="72" rx="10" fill="#FBF6EE"/>
+          <path class="flap" d="M2 14 L60 56 L118 14" fill="none" stroke="#E8B978" stroke-width="2.5"/>
+          <path class="flap" d="M2 24 L2 14 Q2 12 4 12 L116 12 Q118 12 118 14 L118 24 L60 60 Z" fill="#F4D9A8"/>
+          <circle class="seal" cx="60" cy="50" r="9" fill="#E8B978"/>
+        </svg>
+        <div class="burst"></div>
+      </div>
+      <button class="btn" id="openEnvelope">Open it 🤍</button>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="scene-login" class="scene">
+    <div class="login-card" id="loginCard">
+      <p class="login-eyebrow">a tiny secret</p>
+      <p class="login-title">Only you can open this. 🤍</p>
+
+      <form id="loginForm">
+        <div class="login-fields">
+          <div class="field">
+            <label for="userInput">Username</label>
+            <input id="userInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="passInput">Password</label>
+            <input id="passInput" type="password" placeholder="our engagement" autocomplete="off">
+          </div>
+        </div>
+        <p class="login-msg" id="loginMsg">&nbsp;</p>
+        <button type="submit" class="btn login-submit">Unlock it 🔐</button>
+      </form>
+
+      <div class="lock-scene">
+        <div class="lock-emoji">🔓</div>
+        <p class="lock-caption">there you are&hellip;</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIT -->
+  <section id="scene-admit" class="scene">
+    <div class="admit-inner" id="admitTapArea">
+      <p class="beat-text" id="admitText"></p>
+      <p class="tap-hint">tap to continue</p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="scene-game" class="scene">
+    <div class="game-inner">
+      <p class="game-question">Can you forgive me? 🥺</p>
+      <button class="btn btn-yes" id="btnYes">Yes 🤍</button>
+      <div class="game-stage" id="gameStage">
+        <button class="btn-no" id="btnNo">No</button>
+      </div>
+      <p class="game-caption" id="gameCaption">&nbsp;</p>
+    </div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section id="scene-messages" class="scene">
+    <div class="msg-inner">
+      <p class="msg-eyebrow">a few things I mean</p>
+      <p class="msg-count" id="msgCount"></p>
+      <p class="msg-text" id="msgText"></p>
+      <button class="btn" id="msgNext">Next</button>
+    </div>
+  </section>
+
+  <!-- LETTER -->
+  <section id="scene-letter" class="scene">
+    <div class="letter-inner">
+      <p class="letter-eyebrow">and the real one</p>
+      <div class="letter-scroll">
+        <p>My Nameera,</p>
+        <p>I keep starting this and deleting it, because everything I write feels too small for what I actually feel. So let me just say it plainly: I was wrong, and I'm sorry &mdash; not only for what happened, but for not seeing sooner how it landed on you.</p>
+        <p>You deserved better from me, especially in the middle of what should be one of the happiest chapters of our lives. I think about the moment you said yes constantly &mdash; not the party or the ring, but the way you looked at me right before you said it, like you'd already decided a long time ago. I never want you to look at me and wonder if you were wrong to decide that.</p>
+        <p>I'm not asking you to forget this. I'm asking for the chance to be better because of it &mdash; to listen more carefully, and to stop letting pride get in the way of saying sorry sooner. You are the softest place I know, and I forgot to treat you like one. I don't intend to forget again.</p>
+
+        <div class="dua-block">
+          <p class="dua-arabic" lang="ar" dir="rtl">رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا</p>
+          <p class="dua-translit">Rabbana hab lana min azwajina wa dhurriyyatina qurrata a'yunin waj'alna lil-muttaqeena imama</p>
+          <p class="dua-translation">"Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us leaders for the righteous." &mdash; Qur'an, Al-Furqan 25:74. It's a dua I say for us.</p>
+        </div>
+
+        <p>Whatever we build after this &mdash; and I hope it's everything &mdash; I want you to know it's built with you in the middle of it, on purpose, every time. I love you. All of you, not just the easy parts.</p>
+        <p class="letter-sign">Yours, always &mdash; Zaina</p>
+      </div>
+      <button class="btn letter-cta" id="letterNext">Take care, Nameera 🤍</button>
+    </div>
+  </section>
+
+  <!-- ENDING -->
+  <section id="scene-ending" class="scene">
+    <div class="ending-glow"></div>
+    <p class="ending-line e1">Thank you for reading all of this.</p>
+    <p class="ending-line e2">I love you, Nameera.</p>
+    <p class="ending-sign">&mdash; Zaina 🤍</p>
+    <button class="replay" id="replayBtn">↻ open again</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+
+  // ---------- stars ----------
+  const starsEl = document.getElementById('stars');
+  const starCount = window.innerWidth < 500 ? 40 : 70;
+  for(let i=0;i<starCount;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2 + 1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    starsEl.appendChild(s);
+  }
+
+  // ---------- scene manager ----------
+  const scenes = document.querySelectorAll('.scene');
+  const enterHandlers = {};
+  function goTo(id){
+    scenes.forEach(s => s.classList.toggle('active', s.id === id));
+    if(enterHandlers[id]) enterHandlers[id]();
+  }
+
+  function retrigger(el, cls){
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  // ---------- teaser / envelope ----------
+  const envelope = document.getElementById('envelope');
+  document.getElementById('openEnvelope').addEventListener('click', function(){
+    envelope.classList.add('opening');
+    setTimeout(()=> goTo('scene-login'), 900);
+  });
+  enterHandlers['scene-teaser'] = function(){
+    document.querySelectorAll('#scene-teaser .teaser-line, #scene-teaser .envelope-wrap').forEach(function(el){
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  };
+
+  // ---------- login ----------
+  const loginForm = document.getElementById('loginForm');
+  const loginCard = document.getElementById('loginCard');
+  const userInput = document.getElementById('userInput');
+  const passInput = document.getElementById('passInput');
+  const loginMsg = document.getElementById('loginMsg');
+  let wrongAttempts = 0;
+  const wrongMessages = [
+    "hmm, not quite 🤔",
+    "try again, love 🤍",
+    "almost… 🥲",
+    "keep thinking 🤔"
+  ];
+
+  loginForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const user = userInput.value.trim().toLowerCase();
+    const pass = passInput.value.trim();
+    if(user === 'zaina' && pass === '09062026'){
+      loginMsg.textContent = '';
+      loginCard.classList.add('success');
+      setTimeout(()=> goTo('scene-admit'), 1300);
+    } else {
+      loginMsg.textContent = wrongMessages[Math.min(wrongAttempts, wrongMessages.length-1)];
+      wrongAttempts++;
+      passInput.value = '';
+      retrigger(loginCard, 'shake');
+      if(wrongAttempts >= 3){
+        loginMsg.textContent += ' — hint: it\'s my name, and the day we got engaged 🤍';
+      }
+    }
+  });
+
+  // ---------- admit beats ----------
+  const admitBeats = [
+    "Okay… I have something to admit. 🥺",
+    "I'm sorry.",
+    "Can you forgive me?"
+  ];
+  let admitIndex = 0;
+  const admitText = document.getElementById('admitText');
+  function showAdmitBeat(){
+    admitText.textContent = admitBeats[admitIndex];
+    retrigger(admitText, 'show');
+  }
+  enterHandlers['scene-admit'] = function(){
+    admitIndex = 0;
+    showAdmitBeat();
+  };
+  document.getElementById('admitTapArea').addEventListener('click', function(){
+    admitIndex++;
+    if(admitIndex >= admitBeats.length){
+      goTo('scene-game');
+      return;
+    }
+    showAdmitBeat();
+  });
+
+  // ---------- game ----------
+  const btnYes = document.getElementById('btnYes');
+  const btnNo = document.getElementById('btnNo');
+  const gameStage = document.getElementById('gameStage');
+  const gameCaption = document.getElementById('gameCaption');
+  const dodgeLines = [
+    "nice try 😏",
+    "not so fast",
+    "you can't catch me 🤍",
+    "okay okay, I know the answer anyway 🥲",
+    "getting warmer? no."
+  ];
+  let dodgeCount = 0;
+  let yesScale = 1;
+
+  function dodge(){
+    const stageW = gameStage.clientWidth;
+    const stageH = gameStage.clientHeight;
+    const btnW = btnNo.offsetWidth || 100;
+    const btnH = btnNo.offsetHeight || 46;
+    const maxX = Math.max(stageW - btnW, 0);
+    const maxY = Math.max(stageH - btnH, 0);
+    const newX = Math.random() * maxX;
+    const newY = Math.random() * maxY;
+    btnNo.style.left = newX + 'px';
+    btnNo.style.top = newY + 'px';
+    btnNo.style.transform = 'none';
+
+    dodgeCount++;
+    yesScale = Math.min(1 + dodgeCount * 0.09, 1.7);
+    btnYes.style.transform = 'scale(' + yesScale + ')';
+    gameCaption.textContent = dodgeLines[Math.min(dodgeCount-1, dodgeLines.length-1)];
+  }
+
+  btnNo.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    dodge();
+  });
+  btnNo.addEventListener('mouseenter', dodge);
+
+  function fireConfetti(){
+    const layer = document.getElementById('confetti-layer');
+    const colors = ['#E8B978','#F0A8A8','#FBF6EE','#A99BC9'];
+    for(let i=0;i<36;i++){
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      const size = 5 + Math.random()*6;
+      p.style.width = size+'px';
+      p.style.height = (size*0.4)+'px';
+      p.style.left = Math.random()*100+'%';
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      const duration = 1.8 + Math.random()*1.4;
+      p.style.animationDuration = duration+'s';
+      p.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+      layer.appendChild(p);
+      setTimeout(()=> p.remove(), duration*1000 + 100);
+    }
+  }
+
+  btnYes.addEventListener('click', function(){
+    fireConfetti();
+    gameCaption.textContent = 'thank you 🤍';
+    setTimeout(()=> goTo('scene-messages'), 900);
+  });
+
+  enterHandlers['scene-game'] = function(){
+    dodgeCount = 0;
+    yesScale = 1;
+    btnYes.style.transform = 'scale(1)';
+    btnNo.style.left = '';
+    btnNo.style.top = '';
+    btnNo.style.transform = 'translate(-50%,-50%)';
+    gameCaption.textContent = '\u00a0';
+  };
+
+  // ---------- messages ----------
+  const messages = [
+    "You make ordinary days feel like they matter.",
+    "I notice the little things you do, even when I don't say it.",
+    "Every plan I make for the future starts with you already in it.",
+    "Thank you for your patience with me — I know it isn't unlimited, and I don't take it for granted.",
+    "I'm so glad it's you I get to marry."
+  ];
+  let msgIndex = 0;
+  const msgText = document.getElementById('msgText');
+  const msgCount = document.getElementById('msgCount');
+  const msgNext = document.getElementById('msgNext');
+
+  function showMessage(){
+    msgText.textContent = messages[msgIndex];
+    retrigger(msgText, 'show');
+    msgCount.textContent = (msgIndex+1) + ' / ' + messages.length;
+    msgNext.textContent = (msgIndex === messages.length - 1) ? 'Keep reading →' : 'Next';
+  }
+  enterHandlers['scene-messages'] = function(){
+    msgIndex = 0;
+    showMessage();
+  };
+  msgNext.addEventListener('click', function(){
+    if(msgIndex >= messages.length - 1){
+      goTo('scene-letter');
+      return;
+    }
+    msgIndex++;
+    showMessage();
+  });
+
+  // ---------- letter ----------
+  document.getElementById('letterNext').addEventListener('click', function(){
+    goTo('scene-ending');
+  });
+
+  // ---------- ending music ----------
+  const bgSong = document.getElementById('bgSong');
+  const musicReplay = document.getElementById('musicReplay');
+
+  function playEndingSong(){
+    if(!bgSong) return;
+    try{
+      bgSong.currentTime = 0;
+      bgSong.volume = 0.30;
+      const p = bgSong.play();
+      if(p && typeof p.catch === 'function'){
+        p.then(function(){
+          if(musicReplay) musicReplay.style.display='block';
+        }).catch(function(){
+          // Mobile browsers may still reject playback. The visible replay
+          // button is then a direct user gesture that retries playback.
+          if(musicReplay) musicReplay.style.display='block';
+        });
+      }
+    }catch(e){
+      if(musicReplay) musicReplay.style.display='block';
+    }
+  }
+
+  function stopEndingSong(){
+    if(!bgSong) return;
+    bgSong.pause();
+    bgSong.currentTime = 0;
+  }
+
+  enterHandlers['scene-ending'] = function(){
+    playEndingSong();
+  };
+
+  if(musicReplay){
+    musicReplay.addEventListener('click', function(){
+      playEndingSong();
+    });
+  }
+
+  // ---------- ending / replay ----------
+  document.getElementById('replayBtn').addEventListener('click', function(){
+    stopEndingSong();
+    if(musicReplay) musicReplay.style.display='none';
+    envelope.classList.remove('opening');
+    wrongAttempts = 0;
+    loginCard.classList.remove('success');
+    userInput.value = '';
+    passInput.value = '';
+    loginMsg.textContent = '\u00a0';
+    goTo('scene-teaser');
+  });
+
+})();
+
+
+
+
+
+
+/* final click -> music */
+const bgSong = document.getElementById("bgSong");
+
+function startFinalSong(){
+  if(!bgSong) return;
+  try{
+    bgSong.currentTime = 0;
+    bgSong.volume = 0.30;
+    const promise = bgSong.play();
+    if(promise && promise.catch) promise.catch(function(){});
+  }catch(e){}
+}
+
+/*
+ * The final CTA must call play() directly from the user's tap.
+ * This is deliberately not delayed through setTimeout/requestAnimationFrame.
+ */
+if(letterNext){
+  letterNext.addEventListener("click", function(){
+    startFinalSong();
+  }, {capture:true});
+}
+
+</script>
+
+  <audio id="bgSong" preload="auto" loop playsinline>
+    <source src="tum-se-hi.mp3" type="audio/mpeg">
+  </audio>
+
+<button id="musicReplay" class="replay" type="button" style="display:none;">♫ replay our song</button>
+
+<audio id="bgSong" preload="auto" playsinline>
+  <source src="tum-se-hi.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>
